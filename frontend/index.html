@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BakeryOrder – Cafe Pemesanan Digital</title>
+<link rel="stylesheet" href = "style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#" onclick="goPage('home')">
+      <div class="logo-icon">🥐</div>
+      <div class="logo-text">
+        <strong>BakeryOrder</strong>
+        <span>Cafe Digital</span>
+      </div>
+    </a>
+    <nav class="header-nav" id="headerNav">
+      <button class="nav-btn active" onclick="goPage('home')" id="nav-home">🏠 Menu</button>
+      <button class="nav-btn" onclick="requireAuth('kasir')" id="nav-kasir">🧾 Kasir</button>
+      <button class="nav-btn" onclick="requireAuth('admin')" id="nav-admin">⚙️ Admin</button>
+    </nav>
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Keranjang
+      <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="app">
+
+  <!-- HOME / MENU PAGE -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-content">
+        <h1>Selamat Datang di <span>BakeryOrder</span> 🥐</h1>
+        <p>Pesan roti dan kue favorit Anda dengan mudah dan cepat. Pilih dari menu kami yang lezat dan nikmati layanan digital terbaik!</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="document.getElementById('menuSection').scrollIntoView({behavior:'smooth'})">
+            🍞 Lihat Menu
+          </button>
+          <button class="btn-outline" onclick="openCart()">
+            🛒 Lihat Pesanan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="menuSection">
+      <div class="section-header">
+        <div class="section-title">
+          <div class="icon-bg">🥖</div>
+          Daftar Menu
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Cari roti, kue, atau minuman..." oninput="filterMenu()">
+      </div>
+
+      <div class="category-tabs">
+        <button class="cat-tab active" onclick="filterCat('semua')">🍽️ Semua</button>
+        <button class="cat-tab" onclick="filterCat('roti')">🍞 Roti</button>
+        <button class="cat-tab" onclick="filterCat('kue')">🎂 Kue</button>
+        <button class="cat-tab" onclick="filterCat('minuman')">☕ Minuman</button>
+        <button class="cat-tab" onclick="filterCat('promo')">🔥 Promo</button>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </div>
+
+  <!-- KASIR PAGE -->
+  <div class="page" id="page-kasir">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="icon-bg">🧾</div>
+        Manajemen Pesanan – Kasir
+      </div>
+      <button class="btn-primary" onclick="refreshOrders()">🔄 Refresh</button>
+    </div>
+
+    <div class="orders-stats" id="ordersStats"></div>
+
+    <div class="orders-table-wrap">
+      <div class="orders-table-header">
+        <h3>📋 Daftar Pesanan Masuk</h3>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterOrders('semua',this)">Semua</button>
+          <button class="filter-tab" onclick="filterOrders('pending',this)">Baru</button>
+          <button class="filter-tab" onclick="filterOrders('confirmed',this)">Dikonfirmasi</button>
+          <button class="filter-tab" onclick="filterOrders('ready',this)">Siap</button>
+          <button class="filter-tab" onclick="filterOrders('done',this)">Selesai</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table id="ordersTable">
+          <thead>
+            <tr>
+              <th>No. Pesanan</th>
+              <th>Pelanggan</th>
+              <th>Meja</th>
+              <th>Item</th>
+              <th>Total</th>
+              <th>Waktu</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PAGE -->
+  <div class="page" id="page-admin">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="icon-bg">⚙️</div>
+        Pengelolaan Menu – Admin
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <!-- FORM TAMBAH/EDIT -->
+      <div class="admin-form-card">
+        <div class="admin-form-header">
+          <span id="formModeIcon">➕</span>
+          <span id="formModeTitle">Tambah Menu Baru</span>
+        </div>
+        <div class="admin-form-body">
+          <input type="hidden" id="editId">
+          <div class="form-group">
+            <label class="form-label">Nama Menu *</label>
+            <input type="text" class="form-input" id="menuName" placeholder="Contoh: Croissant Butter">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Kategori *</label>
+              <select class="form-input" id="menuCategory">
+                <option value="roti">🍞 Roti</option>
+                <option value="kue">🎂 Kue</option>
+                <option value="minuman">☕ Minuman</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Emoji Icon</label>
+              <input type="text" class="form-input" id="menuEmoji" placeholder="🍞" maxlength="4">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Harga (Rp) *</label>
+            <input type="number" class="form-input" id="menuPrice" placeholder="15000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Deskripsi</label>
+            <input type="text" class="form-input" id="menuDesc" placeholder="Deskripsi singkat menu...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Badge / Label</label>
+            <select class="form-input" id="menuBadge">
+              <option value="">– Tidak Ada –</option>
+              <option value="bestseller">🏆 Bestseller</option>
+              <option value="new">✨ Baru</option>
+              <option value="promo">🔥 Promo</option>
+            </select>
+          </div>
+          <button class="btn-add" onclick="saveMenu()" id="saveBtn">➕ Simpan Menu</button>
+          <button class="btn-add" onclick="cancelEdit()" id="cancelBtn" style="background:var(--text-muted);margin-top:8px;display:none">✖ Batal Edit</button>
+        </div>
+      </div>
+
+      <!-- LIST MENU -->
+      <div class="admin-menu-list">
+        <div class="admin-menu-header">
+          <h3>📋 Daftar Menu Tersedia</h3>
+          <span id="menuCount" style="font-size:13px;opacity:.75"></span>
+        </div>
+        <div id="adminMenuList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN PAGE -->
+  <div class="page" id="page-login">
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="login-logo">🔐</div>
+        <h2>Login BakeryOrder</h2>
+        <p>Masuk sesuai peran Anda untuk mengakses fitur sistem</p>
+
+        <div class="role-select">
+          <div class="role-btn active" onclick="selectRole('kasir',this)" id="role-kasir">
+            <div class="role-icon">🧾</div>
+            Kasir
+          </div>
+          <div class="role-btn" onclick="selectRole('admin',this)" id="role-admin">
+            <div class="role-icon">⚙️</div>
+            Admin
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-input" id="loginUser" placeholder="Masukkan username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="loginPass" placeholder="Masukkan password">
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;text-align:left;background:var(--cream);padding:10px 14px;border-radius:8px">
+          💡 <strong>Demo:</strong> Kasir → kasir / kasir123 &nbsp;|&nbsp; Admin → admin / admin123
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;font-size:15px;" onclick="doLogin()">
+          🔑 Masuk
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .app -->
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>🛒 Keranjang Pesanan</h3>
+    <button class="close-cart" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-summary">
+      <div class="cart-row"><span>Subtotal</span><span id="cartSubtotal">Rp 0</span></div>
+      <div class="cart-row"><span>PPN (10%)</span><span id="cartTax">Rp 0</span></div>
+      <div class="cart-row total"><span>TOTAL</span><span id="cartTotal">Rp 0</span></div>
+    </div>
+    <button class="btn-order" onclick="openOrderModal()">
+      📝 Pesan Sekarang
+    </button>
+  </div>
+</div>
+
+<!-- ORDER FORM MODAL -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📝 Form Pemesanan</h3>
+      <button class="modal-close" onclick="closeOrderModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="order-summary-box" id="modalSummary"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nama Pelanggan *</label>
+          <input type="text" class="form-input" id="custName" placeholder="Nama Anda">
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. Meja *</label>
+          <select class="form-input" id="custTable">
+            <option value="">– Pilih Meja –</option>
+            <option>Meja 1</option><option>Meja 2</option><option>Meja 3</option>
+            <option>Meja 4</option><option>Meja 5</option><option>Meja 6</option>
+            <option>Meja 7</option><option>Meja 8</option><option>Take Away</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Catatan (Opsional)</label>
+        <input type="text" class="form-input" id="custNote" placeholder="Alergi, permintaan khusus, dll.">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Metode Pembayaran *</label>
+        <select class="form-input" id="custPayment">
+          <option value="">– Pilih Metode –</option>
+          <option>Tunai</option>
+          <option>Transfer Bank</option>
+          <option>QRIS</option>
+          <option>Kartu Debit/Kredit</option>
+          <option>OVO</option>
+          <option>GoPay</option>
+          <option>Dana</option>
+        </select>
+      </div>
+      <button class="btn-order" onclick="placeOrder()" style="margin-top:8px">
+        ✅ Kirim Pesanan
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✅ Pesanan Berhasil!</h3>
+      <button class="modal-close" onclick="closeSuccessModal()">✕</button>
+    </div>
+    <div class="modal-body" id="successContent"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">🔔 <span id="toastMsg"></span></div>
+
+<script src="script.js"></script>
+</body>
+</html>
